@@ -1,0 +1,17 @@
+.DS_Store
+.venv/
+.venvs/
+node_modules/
+__pycache__/
+*.py[cod]
+.env*
+*.pem
+*.key
+*.vsix
+.vscode/settings.json
+prompts/
+results/
+runs/
+comparisons.json
+comparisons.csv
+ontology-studio-test-results.json

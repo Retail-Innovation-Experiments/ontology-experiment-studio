@@ -1,0 +1,11 @@
+.vscode/**
+tests/**
+prompts/**
+runs/**
+__pycache__/**
+*.py
+!query_worker.py
+results_template.csv
+EXPERIMENT-SOLUTION.md
+ontology-studio-test-results.json
+*.vsix

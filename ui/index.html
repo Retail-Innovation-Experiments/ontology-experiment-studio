@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ontology Studio | A/B experiment</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/stage.js" defer></script>
+  <script src="/flow.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-row">
+      <a class="brand" href="/"><img class="brand-logo" src="/rbi-logo.png" alt="Raiffeisen Bank International"><span>Ontology Studio<small>THE SEMANTIC EXPERIMENT</small></span></a>
+      <span id="app-version" class="version-badge" title="Installed extension version">v…</span>
+    </div>
+    <div class="sidebar-label">TEST SETUP</div>
+    <div class="setup">
+      <label>Question<select id="question-select" aria-label="Test question"></select></label>
+      <div class="field"><div class="field-head">Model <span class="info" tabindex="0" role="button" aria-label="About model connection"><span class="tip" id="connection-note">Checking configuration...</span></span></div><span class="model-pick"><select id="model" aria-label="Available VS Code models" disabled><option value="">Discover available models</option></select><button id="connect" class="quiet" disabled title="Discover models exposed by this VS Code host">Discover</button></span></div>
+      <div class="pair">
+        <label>Persona<select id="persona"><option value="internal">Internal analyst</option><option value="customer">Customer</option></select></label>
+        <label>Ontology in B<select id="ontology"><option value="ttl">Turtle / TTL</option><option value="md">Markdown</option><option value="both">Markdown + TTL</option></select></label>
+      </div>
+      <div class="field"><div class="field-head">Execution <span class="info" tabindex="0" role="button" aria-label="About execution modes"><span class="tip" id="mode-help">Full context sends all four CSVs to each arm. Turtle is the graph ontology; Markdown is its prose rulebook. Format choices are separate test conditions.</span></span></div><select id="mode" aria-label="Execution mode"><option value="context">Full context (original test)</option><option value="query">Live SQL + ontology tools</option></select></div>
+      <label>Judge<select id="judge-model" aria-label="Judge model" disabled><option value="">Discover models first</option></select></label>
+      <label class="inline-check"><input id="auto-judge" type="checkbox" checked> Auto-evaluate after each run</label>
+      <div class="live-controls">
+        <label class="inline-check consent"><input id="consent" type="checkbox"> I approve sending these synthetic inputs to the selected, organization-approved model provider.</label>
+        <button id="prepare" class="step" disabled>1 · Prepare comparison</button>
+        <button id="run" class="primary" disabled>2 · Run A/B <span aria-hidden="true">→</span></button>
+        <button id="cancel" class="quiet" hidden>Cancel request</button>
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <p>Questions from <b>ui/experiment.json</b> (<span id="question-count">0</span>)</p>
+      <p>Results → <span id="storage-short">…</span> · <button id="reveal-results-side" class="link">Open folder</button></p>
+      <p id="snapshot">Checking local data...</p>
+      <p>Synthetic retail lending. No customer data. No local LLM.</p>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <span class="breadcrumb">Research lab <span>/</span> Ontology contribution</span>
+      <div class="topbar-actions"><span id="mode-badge" class="badge">FULL-CONTEXT A/B</span><button id="presenter" class="quiet">Presenter view</button></div>
+    </header>
+    <div id="notice" role="status" aria-live="polite" class="notice">Loading the local workspace...</div>
+    <section class="composer panel">
+      <div class="section-heading"><span class="eyebrow">01 / ASK</span><span id="question-tag" class="badge muted">Q1</span></div>
+      <label class="sr-only" for="question">Experiment question</label>
+      <textarea id="question" maxlength="8000" rows="2" placeholder="Choose a question in the left pane or write your own..."></textarea>
+      <div class="ask-hints"><span class="chip">Edit the text to ask a custom question</span><button id="reset-question" class="chip" hidden>Reset</button></div>
+    </section>
+    <section class="flow panel" aria-label="Application workflow">
+      <div class="section-heading"><span class="eyebrow">02 / LIVE EVIDENCE FLOW <span class="info" tabindex="0" role="button" aria-label="About the evidence flow"><span class="tip" id="flow-explanation">Observed operations, not hidden reasoning. Full-context mode does not perform database queries or ontology retrieval.</span></span></span><div class="trace-actions"><span id="trace-status" class="badge muted">NOT RUN</span><button id="replay" class="quiet" disabled>Replay observed run</button><button id="stop-replay" class="quiet" hidden>Stop replay</button></div></div>
+      <div class="stage-wrap"><svg id="stage" class="stage" viewBox="0 0 1280 650" role="img" aria-label="Live evidence flow"></svg></div>
+      <p class="stage-legend"><span class="dot a"></span>Arm A traffic <span class="dot b"></span>Arm B traffic <span class="dot run"></span>Moving dots = operation in progress <span class="dot cite"></span>Yellow lineage = explicitly cited by the model <span class="dot mention"></span>Dashed = concept mentioned in answer B (text match, full context) · click any node to inspect it</p>
+      <details class="event-details"><summary>Observed event log and metrics</summary>
+      <div class="flow-branches">
+        <section class="flow-lane" aria-label="Arm A observed workflow"><h3><span class="arm-letter">A</span> Data alone</h3><p id="metrics-A" class="trace-metrics">No requests yet.</p><div id="events-A" class="event-log" aria-label="Arm A events"></div></section>
+        <section class="flow-lane ontology-lane" aria-label="Arm B observed workflow"><h3><span class="arm-letter yellow">B</span> Data + ontology</h3><p id="metrics-B" class="trace-metrics">No requests yet.</p><div id="events-B" class="event-log" aria-label="Arm B events"></div></section>
+      </div>
+      </details>
+      <div class="evidence-inspectors">
+        <section><h3><span id="event-title">Operation inspector</span> <span class="info" tabindex="0" role="button" aria-label="About the operation inspector"><span class="tip">Select a flow node or event to inspect actual SQL, rows, query plan, timing or errors.</span></span></h3><pre id="event-detail">No operation selected.</pre></section>
+        <section><h3>Ontology repository / retrieved lineage <span class="info" tabindex="0" role="button" aria-label="About retrieved lineage"><span class="tip">Normalized Turtle triples actually returned to B. Yellow marks explicit model citations in SQL or answers, not proof of hidden reasoning. Unread targets are not inferred.</span></span></h3><div id="ontology-evidence">No ontology subjects retrieved.</div></section>
+      </div>
+    </section>
+    <div class="section-heading comparison-heading"><span class="eyebrow">03 / COMPARE</span><span class="flow-caption">Correct answers in either arm are valid results.</span></div>
+    <section class="comparison">
+      <article class="answer-panel panel data-arm">
+        <header><div class="arm-letter">A</div><div><h2>Data alone</h2><p>Physical model + structured data</p></div><span id="source-A" class="badge muted">NOT RUN</span></header>
+        <details class="manual-tools settings-only"><summary>Manual testing / external chat <span class="info" tabindex="0" role="button" aria-label="About manual testing"><span class="tip">Optional full-context fallback: copy or download the complete prompt for another chat; import its answer as manually supplied evidence. Not needed for live runs.</span></span></summary><div class="arm-tools"><button data-copy="A" disabled title="Copy the full-context prompt to the clipboard">Copy prompt</button><button data-download="A" disabled title="Save the full-context prompt as Markdown">Download prompt</button><button data-import-button="A" disabled title="Load an answer produced outside this app">Import answer</button><input data-import="A" type="file" accept=".txt,.md" hidden disabled></div></details>
+        <label class="sr-only" for="answer-A">Arm A answer</label>
+        <textarea id="answer-A" class="answer" rows="11" placeholder="Discover models, prepare the comparison, and run A/B. Arm A's response will stream here in its own conversation." disabled></textarea>
+        <div id="chat-A" class="chat-log" aria-live="polite"></div>
+        <div class="followup settings-only"><label class="sr-only" for="followup-A">Follow-up for arm A</label><textarea id="followup-A" rows="2" maxlength="8000" placeholder="Ask a follow-up in arm A only..." disabled></textarea><button data-followup="A" disabled>Send to A</button></div>
+        <details><summary>Inspect supplied context <span id="size-A"></span></summary><pre id="context-A">No context prepared.</pre></details>
+      </article>
+      <article class="answer-panel panel ontology-arm">
+        <header><div class="arm-letter yellow">B</div><div><h2 id="heading-B">Data + Turtle ontology</h2><p id="subtitle-B">Same data, with graph-based business semantics</p></div><span id="source-B" class="badge muted">NOT RUN</span></header>
+        <details class="manual-tools settings-only"><summary>Manual testing / external chat <span class="info" tabindex="0" role="button" aria-label="About manual testing"><span class="tip">Optional full-context fallback. Copy/download includes B's selected rulebook. Imported answers are marked manual, not live model output.</span></span></summary><div class="arm-tools"><button data-copy="B" disabled title="Copy the full-context prompt including ontology">Copy prompt</button><button data-download="B" disabled title="Save the full-context prompt as Markdown">Download prompt</button><button data-import-button="B" disabled title="Load an externally generated answer">Import answer</button><input data-import="B" type="file" accept=".txt,.md" hidden disabled></div></details>
+        <label class="sr-only" for="answer-B">Arm B answer</label>
+        <textarea id="answer-B" class="answer" rows="11" placeholder="Arm B receives the same data plus your selected ontology. Its history stays separate from A and your existing Copilot Chat." disabled></textarea>
+        <div id="chat-B" class="chat-log" aria-live="polite"></div>
+        <div class="followup settings-only"><label class="sr-only" for="followup-B">Follow-up for arm B</label><textarea id="followup-B" rows="2" maxlength="8000" placeholder="Ask a follow-up in arm B only..." disabled></textarea><button data-followup="B" disabled>Send to B</button></div>
+        <details><summary>Inspect supplied context <span id="size-B"></span></summary><pre id="context-B">No context prepared.</pre></details>
+      </article>
+    </section>
+    <section class="panel capture settings-only">
+      <div class="section-heading"><span class="eyebrow">04 / RECORD EVIDENCE <span class="info" tabindex="0" role="button" aria-label="About recorded evidence"><span class="tip">Calls use VS Code's Language Model API, not your existing Chat thread. Model availability, consent, quotas, and organizational policy apply. Full-context mode supplies four CSVs and B's selected ontology inline. Query mode supplies the schema, executed SQL results and B's retrieved Turtle statements. No instructor documents are included in A or B. Saved records retain actual requests, evidence events, hashes, model identity, answers, judge scores and separate follow-up histories.</span></span></span><span class="flow-caption">Optional blinded LLM judge · human-editable</span></div>
+      <div class="fields">
+        <label class="grow">Model / deployment used<input id="model-label" maxlength="200" placeholder="Populated when you select a model"></label>
+        <button id="save" class="primary" disabled>Save comparison</button>
+        <button id="export" class="quiet" disabled>Export JSON</button>
+      </div>
+      <div class="fields judge-row">
+        <button id="judge" class="quiet" disabled>Evaluate with LLM judge</button>
+        <span class="info" tabindex="0" role="button" aria-label="About the LLM judge"><span class="tip">The judge sees the question, both answers relabelled X/Y at random, the instructor answer key and the rulebook. Arms A and B never see the key. Prefer a judge model different from the tested model. Judge model and auto-evaluate are set in the left pane.</span></span>
+      </div>
+      <p id="judge-status" class="fineprint"></p>
+      <label class="notes-label"><span>Evaluator notes <span id="notes-source" class="notes-source"></span></span><textarea id="notes" rows="7" maxlength="8000" placeholder="Run the LLM judge or write your own: concepts selected, calculations, limitations, confidence; keep internal rules out of customer answers."></textarea></label>
+    </section>
+    <section class="panel history settings-only">
+      <div class="section-heading">      <span class="eyebrow">SAVED COMPARISONS <span class="info" tabindex="0" role="button" aria-label="Where results are saved"><span class="tip" id="storage-path"></span></span></span><span><button id="reveal-results" class="quiet">Open folder</button> <button id="refresh-history" class="quiet">Refresh</button></span></div>
+      <div id="history">No saved comparisons yet.</div>
+    </section>
+    <footer>Ontology Studio · Synthetic multi-country lending · Local experiment workspace</footer>
+  </main>
+</body>
+</html>

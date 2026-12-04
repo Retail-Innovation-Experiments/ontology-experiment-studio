@@ -1,0 +1,40 @@
+{
+  "name": "ontology-experiment-studio",
+  "displayName": "Ontology Experiment Studio",
+  "description": "Independent ontology A/B conversations using models exposed by VS Code.",
+  "version": "0.4.1",
+  "publisher": "ontology-experiment",
+  "private": true,
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Ontology Studio",
+      "properties": {
+        "ontologyStudio.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute Python interpreter path with rdflib installed, for local read-only query/RDF tools only. Empty auto-detects the workspace experiment environment. Full-context mode needs no Python."
+        },
+        "ontologyStudio.resultsFolder": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "description": "Folder for comparisons.json (all runs) and comparisons.csv (overview). Absolute, or relative to the first workspace folder. Empty uses Ontology_expr/results when the experiment is in the workspace, otherwise the extension's private storage."
+        }
+      }
+    },
+    "commands": [
+      { "command": "ontologyStudio.open", "title": "Open Experiment Studio", "category": "Ontology" },
+      { "command": "ontologyStudio.models", "title": "Discover Available Models", "category": "Ontology" }
+    ]
+  },
+  "scripts": { "test": "node tests/core.test.js" }
+}

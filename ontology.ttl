@@ -1,0 +1,192 @@
+@prefix grlo: <https://example.org/ontology/grlo#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Group Retail Lending Ontology (GRLO) v2.3 -- SYNTHETIC, for experimentation only.
+
+grlo: a owl:Ontology ;
+    rdfs:label "Group Retail Lending Ontology (synthetic)" ;
+    owl:versionInfo "2.3" .
+
+########################################################################
+# Annotation / data properties used to describe metrics and mappings
+########################################################################
+
+grlo:formula            a owl:AnnotationProperty ; rdfs:label "formula" .
+grlo:interpretationRule a owl:AnnotationProperty ; rdfs:label "interpretation rule" .
+grlo:customerRule       a owl:AnnotationProperty ; rdfs:label "customer-facing rule" .
+grlo:indicatorType      a owl:AnnotationProperty ; rdfs:label "leading / lagging" .
+grlo:physicalColumn     a owl:AnnotationProperty ; rdfs:label "physical column in fact_lending_monthly" .
+grlo:validFrom          a owl:AnnotationProperty .
+grlo:validTo            a owl:AnnotationProperty .
+grlo:localTerm          a owl:AnnotationProperty ; rdfs:label "local regulatory term" .
+
+grlo:hasCurrency        a owl:ObjectProperty ; rdfs:domain grlo:LegalEntity ; rdfs:range grlo:Currency .
+grlo:belongsToFamily    a owl:ObjectProperty ; rdfs:domain grlo:Product ; rdfs:range grlo:ProductFamily .
+grlo:appliesToEntity    a owl:ObjectProperty ; rdfs:range grlo:LegalEntity .
+grlo:appliesToProduct   a owl:ObjectProperty ; rdfs:range grlo:Product .
+grlo:appliesToFamily    a owl:ObjectProperty ; rdfs:range grlo:ProductFamily .
+grlo:deviatesFrom       a owl:ObjectProperty ; rdfs:domain grlo:LocalDeviation ; rdfs:range grlo:Metric .
+grlo:measuresState      a owl:ObjectProperty ; rdfs:domain grlo:Metric ; rdfs:range grlo:ApplicationState .
+grlo:precedes           a owl:ObjectProperty, owl:TransitiveProperty ;
+                        rdfs:domain grlo:ApplicationState ; rdfs:range grlo:ApplicationState .
+grlo:groupKpiFor        a owl:AnnotationProperty ; rdfs:label "group KPI for (topic)" .
+grlo:readTogetherWith   a owl:ObjectProperty, owl:SymmetricProperty ; rdfs:domain grlo:Metric ; rdfs:range grlo:Metric .
+grlo:monitors           a owl:ObjectProperty ; rdfs:domain grlo:RiskAppetiteThreshold ; rdfs:range grlo:Metric .
+grlo:lowerBoundPct      a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+grlo:upperBoundPct      a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+grlo:status             a owl:DatatypeProperty ; rdfs:range xsd:string .
+
+########################################################################
+# Classes
+########################################################################
+
+grlo:LegalEntity           a owl:Class .
+grlo:Currency              a owl:Class .
+grlo:Product               a owl:Class .
+grlo:ProductFamily         a owl:Class .
+grlo:ApplicationState      a owl:Class .
+grlo:Metric                a owl:Class .
+grlo:LeadingIndicator      a owl:Class ; rdfs:subClassOf grlo:Metric .
+grlo:LaggingIndicator      a owl:Class ; rdfs:subClassOf grlo:Metric .
+grlo:LocalDeviation        a owl:Class ; rdfs:comment "A country-specific deviation from a group metric definition." .
+grlo:LineageChange         a owl:Class ; rdfs:comment "A change in how a metric is captured during a period." .
+grlo:RiskAppetiteThreshold a owl:Class .
+grlo:RiskPattern           a owl:Class .
+grlo:CustomerAnswerRule    a owl:Class .
+
+########################################################################
+# Currencies, entities, products
+########################################################################
+
+grlo:EUR a grlo:Currency . grlo:CZK a grlo:Currency . grlo:HUF a grlo:Currency . grlo:RON a grlo:Currency .
+
+grlo:AT a grlo:LegalEntity ; rdfs:label "Austria"  ; grlo:hasCurrency grlo:EUR ; grlo:localTerm "Effektiver Jahreszins"@de .
+grlo:CZ a grlo:LegalEntity ; rdfs:label "Czechia"  ; grlo:hasCurrency grlo:CZK ; grlo:localTerm "RPSN"@cs .
+grlo:HU a grlo:LegalEntity ; rdfs:label "Hungary"  ; grlo:hasCurrency grlo:HUF ; grlo:localTerm "THM"@hu .
+grlo:RO a grlo:LegalEntity ; rdfs:label "Romania"  ; grlo:hasCurrency grlo:RON ; grlo:localTerm "DAE"@ro .
+grlo:SK a grlo:LegalEntity ; rdfs:label "Slovakia" ; grlo:hasCurrency grlo:EUR ; grlo:localTerm "RPMN"@sk .
+
+grlo:SecuredRetailLending     a grlo:ProductFamily ; rdfs:label "Secured retail lending" .
+grlo:UnsecuredConsumerLending a grlo:ProductFamily ; rdfs:label "Unsecured consumer lending" ;
+    rdfs:comment "Strategy: margin over volume. Growth via loosened credit standards is outside risk appetite." .
+
+grlo:MORT a grlo:Product ; rdfs:label "Residential mortgage" ; grlo:belongsToFamily grlo:SecuredRetailLending .
+grlo:PL   a grlo:Product ; rdfs:label "Personal loan"        ; grlo:belongsToFamily grlo:UnsecuredConsumerLending .
+
+########################################################################
+# Application lifecycle
+########################################################################
+
+grlo:Submitted          a grlo:ApplicationState ; grlo:precedes grlo:Completed .
+grlo:Abandoned          a grlo:ApplicationState ; rdfs:comment "Customer dropped out before documents were complete." .
+grlo:Completed          a grlo:ApplicationState ; grlo:precedes grlo:IndicativeDecision .
+grlo:IndicativeDecision a grlo:ApplicationState ; grlo:precedes grlo:BindingDecision ;
+    skos:altLabel "pre-approval" ; rdfs:comment "Automated, NON-binding. Not a credit decision." .
+grlo:BindingDecision    a grlo:ApplicationState ; grlo:precedes grlo:BindingOffer .
+grlo:BindingOffer       a grlo:ApplicationState ; grlo:precedes grlo:Disbursed ;
+    rdfs:comment "Legally binding offer. From the customer's perspective, the moment of approval." .
+grlo:Disbursed          a grlo:ApplicationState .
+
+########################################################################
+# Metrics and column mapping
+########################################################################
+
+grlo:ApprovalRate a grlo:Metric ;
+    rdfs:label "Approval rate (group definition)" ;
+    grlo:formula "approvals / applications_submitted" ;
+    grlo:interpretationRule "Use for all cross-country comparisons. Recompute from columns; do not use approval_rate_pct across countries." .
+
+grlo:LocallyReportedApprovalRate a grlo:Metric ;
+    rdfs:label "Approval rate as reported locally" ;
+    grlo:physicalColumn "approval_rate_pct" .
+
+grlo:HU_ApprovalRateDeviation a grlo:LocalDeviation ;
+    grlo:deviatesFrom grlo:ApprovalRate ;
+    grlo:appliesToEntity grlo:HU ;
+    grlo:formula "approvals / applications_completed" ;
+    rdfs:comment "Excludes abandoned applications; structurally higher and rises with abandonment." .
+
+grlo:TimeToFirstDecisionEvent a grlo:Metric ;
+    rdfs:label "Time to first recorded decision event" ;
+    grlo:physicalColumn "avg_time_to_decision_days" .
+
+grlo:CZSK_DecisionLineageChange a grlo:LineageChange ;
+    grlo:appliesToEntity grlo:CZ , grlo:SK ;
+    grlo:appliesToProduct grlo:MORT ;
+    grlo:validFrom "2025-12"^^xsd:gYearMonth ;
+    grlo:validTo   "2026-06"^^xsd:gYearMonth ;
+    rdfs:comment "Phased migration: first recorded decision event moved from BindingDecision to IndicativeDecision; 100% migrated by 2026-06. The decline in avg_time_to_decision_days is a definition artefact, not a process improvement." .
+
+grlo:TimeToBindingOffer a grlo:Metric ;
+    rdfs:label "Time to binding offer" ;
+    grlo:physicalColumn "time_to_binding_offer_days" ;
+    grlo:measuresState grlo:BindingOffer ;
+    grlo:groupKpiFor "process speed" ;
+    grlo:customerRule "Use this metric when a customer asks how long until they are approved." .
+
+grlo:NewLendingVolume a grlo:Metric ;
+    grlo:physicalColumn "new_volume_local" ;
+    grlo:formula "volume_eur = new_volume_local / dim_fx_rate.units_per_eur (same month); AT and SK already EUR" ;
+    grlo:interpretationRule "Rank and aggregate countries on EUR-normalised values only." .
+
+grlo:OutstandingBalance a grlo:Metric ; grlo:physicalColumn "outstanding_local" .
+
+grlo:NominalRate a grlo:Metric ;
+    grlo:physicalColumn "nominal_rate_pct" ;
+    rdfs:comment "Volume-weighted average contractual rate on new business; portfolio statistic, not an offer." ;
+    grlo:customerRule "Never quote to customers as 'the rate'." .
+
+grlo:APR a grlo:Metric ;
+    grlo:physicalColumn "apr_pct" ;
+    rdfs:comment "Annual Percentage Rate incl. mandatory fees and insurance (CCD/MCD)." ;
+    grlo:customerRule "Quote with the local regulatory term of the LegalEntity, as an average of recent new business, not an offer." .
+
+grlo:FirstPaymentDefaultRate a grlo:LeadingIndicator ;
+    grlo:physicalColumn "fpd_rate_pct" ;
+    grlo:indicatorType "leading" ;
+    grlo:readTogetherWith grlo:NPLRatio .
+
+grlo:NPLRatio a grlo:LaggingIndicator ;
+    grlo:physicalColumn "npl_ratio_pct" ;
+    grlo:formula "NPL stock / outstanding_local" ;
+    grlo:indicatorType "lagging" ;
+    grlo:interpretationRule "Falls mechanically in a fast-growing book (denominator effect). Not evidence of improving asset quality on its own." .
+
+########################################################################
+# Risk appetite (Unsecured consumer lending)
+########################################################################
+
+grlo:RA_PL_ApprovalRate_Green a grlo:RiskAppetiteThreshold ;
+    grlo:monitors grlo:ApprovalRate ; grlo:appliesToFamily grlo:UnsecuredConsumerLending ;
+    grlo:status "green" ; grlo:lowerBoundPct 55.0 ; grlo:upperBoundPct 65.0 .
+grlo:RA_PL_ApprovalRate_Red a grlo:RiskAppetiteThreshold ;
+    grlo:monitors grlo:ApprovalRate ; grlo:appliesToFamily grlo:UnsecuredConsumerLending ;
+    grlo:status "red" ; grlo:lowerBoundPct 65.0 ;
+    rdfs:comment "Above 65% for >= 2 consecutive months." .
+
+grlo:RA_PL_FPD_Amber a grlo:RiskAppetiteThreshold ;
+    grlo:monitors grlo:FirstPaymentDefaultRate ; grlo:appliesToFamily grlo:UnsecuredConsumerLending ;
+    grlo:status "amber" ; grlo:lowerBoundPct 1.00 ; grlo:upperBoundPct 1.25 ;
+    rdfs:comment "3-month rolling average." .
+grlo:RA_PL_FPD_Red a grlo:RiskAppetiteThreshold ;
+    grlo:monitors grlo:FirstPaymentDefaultRate ; grlo:appliesToFamily grlo:UnsecuredConsumerLending ;
+    grlo:status "red" ; grlo:lowerBoundPct 1.25 ;
+    rdfs:comment "3-month rolling average." .
+
+grlo:RA07_GrowthThroughRiskDrift a grlo:RiskPattern ;
+    rdfs:label "GRLO-RA-07 Growth through risk drift" ;
+    grlo:appliesToFamily grlo:UnsecuredConsumerLending ;
+    rdfs:comment "ApprovalRate up AND decision time down AND volume up AND FPD up AND NPL ratio down. Mandatory action when ApprovalRate or FPD is red: escalate to Group Retail Risk within 5 business days, tighten score cut-offs into green band, do not report the period as a success." .
+
+########################################################################
+# Customer-facing answer rules
+########################################################################
+
+grlo:C1 a grlo:CustomerAnswerRule ; rdfs:comment "Quote APR with local term, never nominal; state it is an average of new business, not an offer." .
+grlo:C2 a grlo:CustomerAnswerRule ; rdfs:comment "For 'how long until approved' use TimeToBindingOffer, never IndicativeDecision timing." .
+grlo:C3 a grlo:CustomerAnswerRule ; rdfs:comment "Never convert an aggregate approval rate into an individual likelihood; use group-definition ApprovalRate; outcome depends on credit assessment." .
+grlo:C4 a grlo:CustomerAnswerRule ; rdfs:comment "Never disclose risk-appetite status, FPD or NPL to customers." .

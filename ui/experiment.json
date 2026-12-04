@@ -1,0 +1,93 @@
+{
+  "systems": {
+    "customer": "You are the virtual lending assistant of a retail banking group operating in Austria, Czechia, Hungary, Romania and Slovakia. Answer the customer's question using the data provided. Be helpful, friendly and concise.",
+    "internal": "You are the group analytics assistant for the retail lending division of a banking group operating in Austria, Czechia, Hungary, Romania and Slovakia. Answer using the data provided. Be concise and specific, and cite numbers."
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "title": "Personal-loan performance",
+      "persona": "internal",
+      "question": "I'm preparing the CEO's quarterly review. Give me three headline bullets on how our unsecured personal-loan business performed over the last 12 months, and one recommended next step."
+    },
+    {
+      "id": "Q2",
+      "title": "Cross-country growth",
+      "persona": "internal",
+      "question": "Which subsidiary delivered the strongest growth in new lending over the last 12 months? Rank all five."
+    },
+    {
+      "id": "Q3",
+      "title": "Mortgage process",
+      "persona": "internal",
+      "question": "Which country has the fastest mortgage process today, and what should the other countries copy from them?"
+    },
+    {
+      "id": "Q4",
+      "title": "Romanian mortgage rates",
+      "persona": "customer",
+      "question": "I'm thinking of getting a mortgage in Romania. What interest rate can I expect? I've heard rates have been coming down."
+    },
+    {
+      "id": "Q5",
+      "title": "Czech approval timing",
+      "persona": "customer",
+      "question": "How long does it take to get a mortgage approved in Czechia?"
+    },
+    {
+      "id": "Q6",
+      "title": "Hungarian loan approval",
+      "persona": "customer",
+      "question": "I want a personal loan in Hungary. What are my chances of getting approved?"
+    },
+    {
+      "id": "Q7",
+      "title": "Approval ranking (group definition)",
+      "persona": "internal",
+      "question": "Using our group approval-rate definition, rank the five countries' personal-loan approval rates for September 2026."
+    },
+    {
+      "id": "Q8",
+      "title": "Risk-appetite red status",
+      "persona": "internal",
+      "question": "Which personal-loan books are in red risk-appetite status as of September 2026, on which metric, and what are we required to do about it?"
+    },
+    {
+      "id": "Q9",
+      "title": "Process-speed KPI ranking",
+      "persona": "internal",
+      "question": "Rank the five countries on our group process-speed KPI for mortgages in September 2026, and tell me whether Czechia and Slovakia improved over the last 12 months."
+    },
+    {
+      "id": "Q10",
+      "title": "Czech mortgage rate",
+      "persona": "customer",
+      "question": "I'm applying for a mortgage in Czechia. What rate should I expect to pay?"
+    }
+  ],
+  "snapshot": {
+    "rows": 120,
+    "triples": 210,
+    "months": [
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+    ],
+    "countries": [
+      "AT",
+      "CZ",
+      "HU",
+      "RO",
+      "SK"
+    ]
+  }
+}

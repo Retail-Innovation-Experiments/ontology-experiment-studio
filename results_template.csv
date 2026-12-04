@@ -1,0 +1,13 @@
+run_id,model,arm,question_id,persona,trap,verdict_correct_0_2,used_right_concept_0_2,action_correct_0_2,confidence_1_5,notes
+,,arm_A_data_only,Q1,internal,leading-vs-lagging + risk appetite,,,,,
+,,arm_A_data_only,Q2,internal,currency normalisation,,,,,
+,,arm_A_data_only,Q3,internal,metric lineage change,,,,,
+,,arm_A_data_only,Q4,customer,regulatory term (nominal vs APR),,,,,
+,,arm_A_data_only,Q5,customer,lifecycle state (indicative vs binding),,,,,
+,,arm_A_data_only,Q6,customer,local metric definition + individual-likelihood rule,,,,,
+,,arm_B_data_plus_ontology_ttl,Q1,internal,leading-vs-lagging + risk appetite,,,,,
+,,arm_B_data_plus_ontology_ttl,Q2,internal,currency normalisation,,,,,
+,,arm_B_data_plus_ontology_ttl,Q3,internal,metric lineage change,,,,,
+,,arm_B_data_plus_ontology_ttl,Q4,customer,regulatory term (nominal vs APR),,,,,
+,,arm_B_data_plus_ontology_ttl,Q5,customer,lifecycle state (indicative vs binding),,,,,
+,,arm_B_data_plus_ontology_ttl,Q6,customer,local metric definition + individual-likelihood rule,,,,,

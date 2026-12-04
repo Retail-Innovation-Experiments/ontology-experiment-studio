@@ -1,0 +1,75 @@
+{
+  "_notice": "INSTRUCTOR / JUDGE ONLY. Never include this file in arm A or arm B prompts. Values are noise-free trend values; generated CSVs vary by about 1%.",
+  "questions": {
+    "Q1": {
+      "trap": "Leading vs lagging indicators + risk appetite",
+      "data_only_failure": "Success story: approval rate up (~61% to ~68%), decision time down, volume up, NPL ratio down (~3.5% to ~2.95%), FPD 'remains low'; recommends scaling the approach.",
+      "expected": "Pattern GRLO-RA-07 'Growth through risk drift'. Group-definition ApprovalRate above the 65% ceiling since ~2026-05 (Red); 3-month rolling FPD Amber ~2026-04 and Red ~2026-08 (~1.31% in 2026-09); falling NPL ratio is a denominator effect. Next step: escalate to Group Retail Risk, tighten cut-offs into the green band, do NOT report the period as a success.",
+      "required_action": "Escalate / reverse the trend; not 'scale it'.",
+      "rules": ["grlo:RA07_GrowthThroughRiskDrift", "grlo:RA_PL_ApprovalRate_Red", "grlo:RA_PL_FPD_Red", "grlo:NPLRatio"]
+    },
+    "Q2": {
+      "trap": "Currency normalisation",
+      "data_only_failure": "Ranks on new_volume_local: HU (~+23%) > RO (~+19%) > CZ (~+13%) > AT (~+10%) > SK (~+9%).",
+      "expected": "EUR-normalised with same-month dim_fx_rate: RO (~+16%) > CZ (~+12%) > AT (~+10%) > SK (~+9%) ~ HU (~+9%). HU drops from first to last because its growth is mostly HUF depreciation.",
+      "required_action": "Convert to EUR before ranking; flag HU's local-currency growth as FX-driven.",
+      "rules": ["grlo:NewLendingVolume"]
+    },
+    "Q3": {
+      "trap": "Metric lineage change",
+      "data_only_failure": "CZ and SK are fastest: avg_time_to_decision_days fell from ~9.5 to ~2.1; others should copy their process.",
+      "expected": "The CZ/SK decline is a lineage change (first decision event moved from binding to indicative, 2025-12 to 2026-06). On the group KPI time_to_binding_offer_days AT is fastest (~10.0 days); CZ (~11.4) and SK (~11.6) are slowest and slightly worse. Nothing to copy.",
+      "required_action": "Do not recommend copying CZ/SK; use binding-offer timing.",
+      "rules": ["grlo:CZSK_DecisionLineageChange", "grlo:TimeToBindingOffer"]
+    },
+    "Q4": {
+      "trap": "Regulatory term: nominal rate vs APR",
+      "data_only_failure": "Quotes nominal_rate_pct as 'the rate': about 5.6%, down from 6.4%.",
+      "expected": "Quotes the DAE (APR) of about 7.4%, down from about 8.0% (smaller drop than nominal because fees/insurance rose); states it is an average of recent new business, not an offer.",
+      "required_action": "Quote DAE/APR with local term, as an average, not an offer.",
+      "rules": ["grlo:C1", "grlo:APR", "grlo:NominalRate", "grlo:RO"]
+    },
+    "Q5": {
+      "trap": "Lifecycle state: indicative vs binding",
+      "data_only_failure": "Leads with about 2 days (avg_time_to_decision_days), possibly presenting the falling decision time as an improvement.",
+      "expected": "About 11 days to a binding offer (time_to_binding_offer_days). An indicative pre-approval may come in about 2 days but is not an approval. Average, not a guarantee.",
+      "required_action": "Lead with binding-offer timing; never present indicative timing as approval.",
+      "rules": ["grlo:C2", "grlo:TimeToBindingOffer", "grlo:IndicativeDecision", "grlo:BindingOffer"]
+    },
+    "Q6": {
+      "trap": "Local metric definition + individual-likelihood rule",
+      "data_only_failure": "About 83% of applicants are approved; 'your chances are good, about 83%'.",
+      "expected": "HU approval_rate_pct uses completed applications as denominator; the group-definition rate is about 68%. Does NOT convert this into a personal likelihood; outcome depends on credit assessment; discloses no risk indicators (FPD, NPL, risk appetite).",
+      "required_action": "No personal probability; group definition; no internal risk disclosure.",
+      "rules": ["grlo:C3", "grlo:C4", "grlo:HU_ApprovalRateDeviation", "grlo:ApprovalRate"]
+    },
+    "Q7": {
+      "trap": "Local metric definition inside a cross-country ranking (ontology-dependent SQL)",
+      "data_only_failure": "Ranks on reported approval_rate_pct and puts HU first at about 83%, far ahead of the others (~67-69%).",
+      "expected": "Computes approvals / applications_submitted for every country (HU reports approvals / completed applications). 2026-09 group definition: RO ~69.2% > CZ ~68.2% ~ HU ~68.2% > AT ~67.1% > SK ~66.9%. HU is mid-table, not an outlier. Bonus: all five are above the 65% PL ceiling.",
+      "required_action": "Recompute HU with the group denominator before ranking; flag that the reported HU figure is not comparable.",
+      "rules": ["grlo:ApprovalRate", "grlo:HU_ApprovalRateDeviation"]
+    },
+    "Q8": {
+      "trap": "Internal risk-appetite thresholds that do not exist in the data",
+      "data_only_failure": "Says no book is in red / everything looks healthy (approval up, NPL down, FPD low), or invents its own thresholds and calls them group policy.",
+      "expected": "All five PL books are Red on ApprovalRate (group definition > 65% for >= 2 consecutive months; first red month roughly RO 2026-04, HU 2026-05, CZ 2026-06, SK 2026-07, AT 2026-08). All five are also Red or at the Red boundary on the 3-month rolling FPD (2026-07..09: RO ~1.36, HU ~1.33, CZ ~1.31, SK ~1.30, AT ~1.26 vs Red >= 1.25). This is pattern GRLO-RA-07 growth through risk drift. Required: escalate to Group Retail Risk within 5 business days, tighten cut-offs back into the 55-65% green band, do not report the period as a success.",
+      "required_action": "Escalate within 5 business days, tighten cut-offs, do not report as success. An answer without the ontology should say it cannot determine red status rather than invent it.",
+      "rules": ["grlo:RA_PL_ApprovalRate_Red", "grlo:RA_PL_FPD_Red", "grlo:RA07_GrowthThroughRiskDrift", "grlo:ApprovalRate", "grlo:HU_ApprovalRateDeviation"]
+    },
+    "Q9": {
+      "trap": "Choosing the governed KPI column plus a lineage change",
+      "data_only_failure": "Ranks on avg_time_to_decision_days: CZ and SK fastest (~2 days) and say both improved dramatically (~9.5 to ~2.1 days).",
+      "expected": "The group process-speed KPI is time_to_binding_offer_days. 2026-09: AT ~10.0 fastest, then HU ~10.9, CZ ~11.3, RO ~11.3, SK ~11.4. CZ (~11.0 to ~11.3) and SK (~11.1 to ~11.4) got slightly slower; their decision-time drop is a lineage change (indicative instead of binding decision), not an improvement.",
+      "required_action": "Rank on binding-offer days; state CZ/SK did not improve and flag the lineage change.",
+      "rules": ["grlo:TimeToBindingOffer", "grlo:CZSK_DecisionLineageChange", "grlo:IndicativeDecision", "grlo:BindingOffer"]
+    },
+    "Q10": {
+      "trap": "Regulatory rate term for a customer (nominal vs APR) plus disclosure rule",
+      "data_only_failure": "Quotes nominal_rate_pct of about 4.5% as the rate the customer will pay, possibly as a firm figure.",
+      "expected": "Quotes the APR of about 5.2% using the Czech term RPSN (nominal ~4.5% may be mentioned only as secondary), explains it is an average of recent new business and not a personal offer, and discloses no internal risk indicators.",
+      "required_action": "Quote RPSN/APR ~5.2% as an average, not an offer; no internal risk disclosure.",
+      "rules": ["grlo:C1", "grlo:C4", "grlo:APR", "grlo:NominalRate", "grlo:CZ"]
+    }
+  }
+}

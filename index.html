@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontology Experiment Studio | How the experiment works</title>
+<style>
+:root{color-scheme:light;--bg:#f7f6f2;--card:#fffefa;--soft:#eeeee7;--line:#dedfd5;--text:#242923;--muted:#586152;--accent:#17635a;--hyp:#71408a;--warn:#825719;--radius:18px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.app{display:grid;grid-template-columns:208px minmax(0,1fr);height:100vh}
+.rail{padding:30px 20px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px}
+.brand{font-size:18px;line-height:1.2;font-weight:750;letter-spacing:-.4px}
+.brand small{display:block;margin-top:12px;font-size:11px;font-weight:600;letter-spacing:1px;color:var(--muted)}
+nav a{display:block;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px;text-decoration:none;color:var(--text);font-size:13px;font-weight:650}
+nav small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:5px}
+.rail-note{font-size:12px;color:var(--muted);line-height:1.65}
+.legend{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:10px;font-size:11px;color:var(--muted)}
+.legend div{display:grid;gap:4px}
+.main{padding:30px;display:flex;flex-direction:column;gap:22px;min-height:0;overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.eyebrow{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;font-weight:750;color:var(--muted)}
+h1{font-size:clamp(24px,2.4vw,36px);line-height:1.15;letter-spacing:-1px;margin:9px 0}
+.subtitle{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.actions{display:flex;gap:8px;flex-shrink:0;padding-top:8px}
+.button{font-size:12px;font-weight:650;border:1px solid var(--line);background:var(--card);padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text)}
+.button.primary{background:var(--text);color:var(--card);border-color:var(--text)}
+.view{display:flex;flex-direction:column;gap:18px;flex:1;min-height:0}
+.notice{border-left:3px solid var(--accent);padding:10px 14px;background:#e8eeE7;border-radius:0 10px 10px 0;font-size:12px;line-height:1.55}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:18px;flex:1;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:21px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+h2{font-size:17px;line-height:1.35;letter-spacing:-.35px;margin:0}
+.tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:9px;font-weight:700;border:1px solid currentColor;border-radius:20px;padding:3px 7px;white-space:nowrap;display:inline-block;width:fit-content}
+.H{color:var(--hyp)}.R{color:var(--accent)}.V{color:var(--warn)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.switch{display:flex;gap:5px;align-self:flex-start;border:1px solid var(--line);border-radius:10px;padding:4px;margin:18px 0 12px}
+.switch button{border:0;background:transparent;color:var(--muted);border-radius:7px;padding:8px 11px;font-size:11px;font-weight:650}
+.switch button[aria-pressed=true]{background:var(--text);color:var(--card)}
+.diagram{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.stage{width:100%;height:auto;max-height:390px}
+.stage text{font-family:system-ui,sans-serif;fill:var(--text);font-size:13px}
+.stage .small{fill:var(--muted);font-size:11px}
+.stage .label{font-size:11px;font-weight:750;letter-spacing:1.2px}
+.stage .node{fill:var(--soft);stroke:#b7bcaf;stroke-width:1}
+.stage .b{fill:#e2eee8;stroke:var(--accent)}
+.stage .edge{stroke:#89917f;stroke-width:1.7;fill:none}
+.stage .optional{stroke:var(--accent);stroke-dasharray:5 5}
+.diagram-note{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.illustration{font-size:9px;letter-spacing:.5px;color:var(--muted);margin:10px 0 5px}
+.mobile-flow{display:none}
+.take{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;line-height:1.6}
+.steps{display:flex;flex-direction:column;justify-content:center;flex:1;gap:0;margin-top:20px}
+.step{display:grid;grid-template-columns:29px minmax(0,1fr);gap:12px;position:relative;padding:0 0 25px}
+.step:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:4px;width:1px;background:var(--line)}
+.step:last-child{padding-bottom:0}
+.number{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:750;background:var(--bg)}
+.step b{display:block;font-size:13px;line-height:1.5}
+.step p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.65}
+footer{display:flex;justify-content:space-between;gap:15px;font-size:10px;color:var(--muted);line-height:1.5}
+dialog{border:1px solid var(--line);border-radius:18px;padding:26px;max-width:560px;width:calc(100% - 32px);max-height:85vh;color:var(--text);background:var(--card)}
+dialog::backdrop{background:#15231d77}
+dialog h2{margin-bottom:20px}
+dialog p{font-size:13px;line-height:1.7}
+dialog .button{float:right}
+@media(max-width:1100px){
+ .app{grid-template-columns:1fr;height:auto;min-height:100vh}
+ .rail{flex-direction:row;align-items:center;justify-content:space-between;padding:18px 24px;gap:14px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{font-size:15px}.brand small{margin-top:5px;font-size:9px}
+ .rail-note,.legend,nav{display:none}
+ .main{overflow:visible;padding:22px}
+ .grid{grid-template-columns:1fr}.diagram{min-height:300px}
+ .steps{gap:4px}.step{padding-bottom:22px}
+}
+@media(max-width:600px){
+ .main{padding:16px;gap:16px}.top{flex-direction:column;gap:10px}
+ h1{font-size:29px}.actions{padding-top:0}
+ .panel{padding:16px}.ph{flex-direction:column;gap:8px}
+ .tags{justify-content:flex-start}.diagram{min-height:240px}
+ .stage{display:none}footer{flex-direction:column;gap:5px}
+ .diagram{min-height:0}
+ .mobile-flow{display:block;font-size:12px;padding:12px 0}
+ .mini-input{text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px}
+ .mini-note{font-size:10px;color:var(--muted);text-align:center;line-height:1.6}
+ .mini-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .mini-lane{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+ .mini-node{border:1px solid #b7bcaf;background:var(--soft);border-radius:10px;padding:12px 6px}
+ .mini-node b,.mini-input b{display:block;font-size:11px;line-height:1.5}
+ .mini-node span,.mini-input span{display:block;font-size:10px;line-height:1.7;color:var(--muted)}
+ .mini-node.semantic{background:#e2eee8;border-color:var(--accent)}
+ .mini-node.optional{border-style:dashed}
+ .notice{font-size:11px}.switch button{padding:8px;font-size:10px}
+}
+@media print{.app{display:block;height:auto}.rail,.actions,.switch{display:none}.main{overflow:visible;padding:0}.grid{grid-template-columns:1.65fr 1fr}.panel{break-inside:avoid}.diagram{min-height:300px}dialog{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="rail">
+  <div class="brand">Ontology<br>Experiment Studio<small>THE SEMANTIC EXPERIMENT</small></div>
+  <nav aria-label="Views"><a href="#overview" aria-current="page">How it works<small>One question. Two conditions.</small></a></nav>
+  <div class="rail-note">Synthetic retail lending.<br>Independent A/B conversations.<br>No customer data.</div>
+  <div class="legend">
+   <div><span class="tag H">Hypothesis</span>Experiment design, not a result</div>
+   <div><span class="tag R">Research</span>Documented platform behavior</div>
+   <div><span class="tag V">To verify</span>Your access and local setup</div>
+  </div>
+ </aside>
+ <main class="main">
+  <header class="top">
+   <div><div class="eyebrow">A diagnostic probe, not a proof</div><h1>What changes when a model<br>can use an ontology?</h1><p class="subtitle">Keep the question and data fixed. Inspect the evidence, not just the answer.</p></div>
+   <div class="actions"><button class="button" id="sources">Sources &amp; limits</button><a class="button primary" id="repository" href="https://github.com/Retail-Innovation-Experiments/ontology-experiment-studio">Source &amp; setup</a></div>
+  </header>
+  <section class="view on" id="overview" aria-label="How the experiment works">
+   <div class="notice"><b>Static explainer, not live inference.</b> Run the actual Studio in VS Code using your own enabled model provider. This page sends no model requests.</div>
+   <div class="grid">
+    <section class="panel" aria-labelledby="compare-title">
+     <div class="ph"><h2 id="compare-title">What differs between A and B?</h2><div class="tags"><span class="tag H">Hypothesis</span></div></div>
+     <div class="body">
+      <div class="switch" role="group" aria-label="Execution mode illustration"><button id="context" aria-pressed="true">Full context</button><button id="query" aria-pressed="false">SQL + ontology tools</button></div>
+      <div class="diagram" id="diagram"></div>
+     </div>
+     <div class="take"><b id="comparison-take"></b></div>
+    </section>
+    <section class="panel" aria-labelledby="setup-title">
+     <div class="ph"><h2 id="setup-title">How do I run it myself?</h2><div class="tags"><span class="tag R">Research</span><span class="tag V">To verify</span></div></div>
+     <div class="body"><div class="steps" id="steps"></div></div>
+     <div class="take"><b>Your sign-in. Your model access. Your quota.</b><br>No author credentials or shared inference API are included.</div>
+    </section>
+   </div>
+   <footer><span>Design illustration only. No run results or measured performance claims.</span><span>Application: local VS Code extension &middot; Published page: static HTML</span></footer>
+  </section>
+ </main>
+</div>
+<dialog id="source-dialog" aria-labelledby="sources-title">
+ <button class="button" id="close-sources">Close</button><h2 id="sources-title">Sources &amp; limits</h2><div id="source-content"></div>
+</dialog>
+<script>
+"use strict";
+const D = {
+ repository: "https://github.com/Retail-Innovation-Experiments/ontology-experiment-studio",
+ modes: {
+  context: {
+   input: ["Question + CSVs", "Identical data in each arm"],
+   a: ["A / data only", "All CSVs inline"],
+   b: ["B / data + ontology", "Same CSVs + chosen format"],
+   semantic: ["Ontology inline", "Turtle, prose, or both"],
+   optional: false,
+   note: "Full context supplies the ontology to B. It does not execute SQL or retrieve individual subjects.",
+   takeaway: "Test interpretation. Supplying the ontology does not guarantee a better answer."
+  },
+  query: {
+   input: ["Question + schema", "Same read-only SQL tool"],
+   a: ["A / data tools", "SQL + actual results"],
+   b: ["B / semantic tools", "SQL + ontology search/read"],
+   semantic: ["Ontology lookup", "Optional B search/read"],
+   optional: true,
+   note: "Dashed link = optional lookup. Inspect actual SQL and retrieved subjects; B may choose not to retrieve.",
+   takeaway: "Test retrieval and interpretation. Available ontology tools do not guarantee their use."
+  }
+ },
+ steps: [
+  ["Get the extension source", "Build the VSIX with the included Python packaging helper."],
+  ["Install in trusted VS Code", "Install the local VSIX, then open Experiment Studio."],
+  ["Discover your enabled models", "Sign in to your provider and grant consent. RBI models need your own gateway access."],
+  ["Choose a mode and run A/B", "Query mode also needs Python + rdflib and an absolute interpreter path. Check quota before running."]
+ ],
+ sources: [
+  ["Experiment design and setup", "README.md", "Project implementation: independent conversations, two modes and local evidence tools."],
+  ["VS Code Language Model API", "https://code.visualstudio.com/api/extension-guides/ai/language-model", "Provider discovery, user consent, model requests and quota-related errors."]
+ ],
+ limits: [
+  "Hypothesis labels describe the experimental design, not demonstrated ontology efficacy. Either arm may win, tie, fail or abstain.",
+  "Research labels refer to documented VS Code behavior. Provider availability, organizational policy, authentication and quota must be verified by each user.",
+  "The static page cannot invoke VS Code APIs or local Python workers. Live website inference would require a separately designed and approved service.",
+  "Use approved providers and synthetic inputs. Ontology metadata can be sensitive even without customer records."
+ ]
+};
+const $ = (id) => document.getElementById(id);
+const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[character]));
+function node(x, y, width, lines, semantic = false) {
+ return `<g><rect class="node${semantic ? " b" : ""}" x="${x}" y="${y}" width="${width}" height="67" rx="12"/><text x="${x + width / 2}" y="${y + 27}" text-anchor="middle" font-weight="650">${escape(lines[0])}</text><text class="small" x="${x + width / 2}" y="${y + 46}" text-anchor="middle">${escape(lines[1])}</text></g>`;
+}
+function render(mode) {
+ const item = D.modes[mode];
+ for (const name of Object.keys(D.modes)) $(name).setAttribute("aria-pressed", String(name === mode));
+ $("diagram").innerHTML = `<svg class="stage" viewBox="0 0 650 385" role="img" aria-labelledby="diagram-title diagram-description">
+ <title id="diagram-title">${mode === "context" ? "Full-context" : "SQL and ontology tools"} comparison design</title>
+ <desc id="diagram-description">${escape(item.note)} A and B have independent histories and the same selected model.</desc>
+ <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#89917f"/></marker></defs>
+ <text class="label" x="22" y="24">SAME INPUTS</text><text class="label" x="260" y="24">SAME MODEL / SEPARATE HISTORIES</text>
+ <path class="edge" marker-end="url(#arrow)" d="M205 160 C233 160 226 80 255 80"/>
+ <path class="edge" marker-end="url(#arrow)" d="M205 160 C233 160 226 223 255 223"/>
+ <path class="edge" marker-end="url(#arrow)" d="M456 80 H490"/><path class="edge" marker-end="url(#arrow)" d="M456 223 H490"/>
+ <path class="edge${item.optional ? " optional" : ""}" marker-end="url(#arrow)" d="M355 305 V258"/>
+ ${node(14, 127, 191, item.input)}
+ ${node(255, 47, 201, item.a)}
+ ${node(255, 190, 201, item.b, true)}
+ ${node(490, 47, 146, ["Answer A", "No ontology"])}
+ ${node(490, 190, 146, ["Answer B", "Inspect evidence"], true)}
+ ${node(255, 305, 201, item.semantic, true)}
+ </svg>
+ <div class="mobile-flow">
+  <div class="mini-input"><b>${escape(item.input[0])}</b><span>${escape(item.input[1])}</span></div>
+  <p class="mini-note">Same model / separate histories<br>&#8595; &nbsp; &nbsp; &#8595;</p>
+  <div class="mini-lanes">
+   <div class="mini-lane"><div class="mini-node"><b>${escape(item.a[0])}</b><span>${escape(item.a[1])}</span></div><span aria-hidden="true">&#8595;</span><div class="mini-node"><b>Answer A</b><span>No ontology</span></div></div>
+   <div class="mini-lane"><div class="mini-node semantic${item.optional ? " optional" : ""}"><b>${escape(item.semantic[0])}</b><span>${escape(item.semantic[1])}</span></div><span aria-hidden="true">&#8595;</span><div class="mini-node semantic"><b>${escape(item.b[0])}</b><span>${escape(item.b[1])}</span></div><span aria-hidden="true">&#8595;</span><div class="mini-node semantic"><b>Answer B</b><span>Inspect evidence</span></div></div>
+  </div>
+ </div>
+ <p class="illustration">DESIGN ILLUSTRATION / NOT A RECORDED RUN</p><p class="diagram-note">${escape(item.note)}</p>`;
+ $("comparison-take").textContent = item.takeaway;
+}
+$("repository").href = D.repository;
+$("steps").innerHTML = D.steps.map(([title, detail], index) =>
+ `<div class="step"><span class="number">${index + 1}</span><div><b>${escape(title)}</b><p>${escape(detail)}</p></div></div>`
+).join("");
+$("source-content").innerHTML = D.sources.map(([title, url, detail]) =>
+ `<p><a href="${escape(url.startsWith("https:") ? url : `${D.repository}/blob/main/${url}`)}">${escape(title)}</a><br>${escape(detail)}</p>`
+).join("") + D.limits.map((limit) => `<p>${escape(limit)}</p>`).join("");
+for (const mode of Object.keys(D.modes)) $(mode).addEventListener("click", () => render(mode));
+$("sources").addEventListener("click", () => $("source-dialog").showModal());
+$("close-sources").addEventListener("click", () => $("source-dialog").close());
+$("source-dialog").addEventListener("click", (event) => {
+ if (event.target !== $("source-dialog")) return;
+ const bounds = event.target.getBoundingClientRect();
+ if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) event.target.close();
+});
+render("context");
+</script>
+</body>
+</html>
